@@ -1,0 +1,17 @@
+{
+  "name": "Klarer Strich",
+  "short_name": "Klarer Strich",
+  "description": "Strichliste für alkoholfreie Tage – mit Zielen, Klarheit und Notfall-Button.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e2a2c",
+  "theme_color": "#0e2a2c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

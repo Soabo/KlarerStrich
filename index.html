@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e2a2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Klarer Strich">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Klarer Strich</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, klar, befreiend – kein Verzicht, sondern Durchblick
+   IDEA: eine Strichliste auf einer Schiefertafel im Morgengrauen, daneben ein roter Notfallknopf
+   PICTURE: handgezogene Kreidestriche in Fünferbündeln; der Notfallknopf als festes Zentrum der Navigation
+   COLOUR and TYPE: tiefes Petrol, Kreideweiß, Morgenrot für den Notfall, Gold für Ziele; Sora + Caveat
+   LAYOUT: Handy zuerst, ein Bereich pro Bildschirm, Navigation unten mit Notfall in der Mitte */
+:root{color-scheme:dark;--bg:#0e2a2c;--card:#15393b;--line:#24504f;--ink:#f4efe6;--mute:#a9c2bd;--acc:#ff6b4a;--gold:#ffd27a;--mint:#9fd8c4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(96px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+main{max-width:560px;margin:0 auto;padding:20px 18px}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:20px;margin:28px 0 10px}
+p{margin:.4em 0}
+.mute{color:var(--mute);font-size:14px}
+section[hidden]{display:none}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.hero{text-align:center;padding:14px 0 6px}
+.big{font-family:Caveat,cursive;font-size:clamp(96px,30vw,150px);line-height:.9}
+.big small{display:block;font-family:Sora;font-size:15px;color:var(--mute);margin-top:6px}
+.board{background:radial-gradient(120% 90% at 50% 0,#1c4a4a,#123234);border:1px solid var(--line);border-radius:18px;padding:18px 14px;min-height:120px;display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-content:flex-start;box-shadow:inset 0 2px 30px #0006}
+.board svg{width:52px;height:48px;overflow:visible}
+.board path{stroke:var(--ink);stroke-width:4;stroke-linecap:round;fill:none;opacity:.92}
+.board path.new{stroke:var(--gold);animation:draw .9s ease-out forwards}
+@keyframes draw{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+.empty{color:var(--mute);font-size:15px;text-align:center;align-self:center;padding:14px}
+.btn{display:block;width:100%;min-height:56px;border:0;border-radius:16px;font:700 17px Sora,sans-serif;cursor:pointer;margin-top:16px}
+.btn.main{background:var(--gold);color:#3a2a00;box-shadow:0 6px 0 #c49a3f}
+.btn.main:active{transform:translateY(4px);box-shadow:0 2px 0 #c49a3f}
+.btn.sos{background:var(--acc);color:#fff;box-shadow:0 6px 0 #b8432b}
+.btn.free{background:var(--mint);color:#0d2b25;box-shadow:0 6px 0 #5e9e8b}
+.btn.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);min-height:46px;font-weight:600;font-size:15px}
+.btn:focus-visible,.tab:focus-visible,.cell:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.done{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px;text-align:center}
+.done b{color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.rule{background:linear-gradient(135deg,#4a1d16,#2a1714);border:1px solid #7a3324;border-radius:16px;padding:16px;margin-top:16px}
+.rule b{color:#ffb39f}
+.thought{font-family:Caveat,cursive;font-size:26px;line-height:1.2}
+.meter{height:12px;background:#0b2223;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--gold));border-radius:8px;transition:width .8s}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-family:Caveat,cursive;font-size:40px;line-height:1;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
+.cal .h{font-size:12px;color:var(--mute);text-align:center}
+.cell{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:#0f2f31;color:var(--mute);font:600 12px Sora;display:grid;place-items:center;cursor:pointer;padding:0;min-height:36px}
+.cell.f{background:var(--mint);color:#0d2b25;border-color:var(--mint)}
+.cell.d{background:#4a2b2b;color:#f2b9a8;border-color:#6b3a36}
+.cell.today{box-shadow:0 0 0 2px var(--gold)}
+.cell:disabled{opacity:.25;cursor:default}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px}
+.ms{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ms .d{font-family:Caveat,cursive;font-size:30px;line-height:1;color:var(--mute);text-align:center}
+.ms .d small{display:block;font:12px Sora}
+.ms.on .d{color:var(--gold)}
+.ms h3{margin:0 0 2px;font-size:16px}
+.ms p{font-size:15px;color:var(--mute);margin:0}
+.ms.on p{color:var(--ink)}
+.ms.lock{opacity:.5}
+.cat{display:inline-block;font-size:11px;border:1px solid var(--line);color:var(--mute);border-radius:20px;padding:0 8px;margin-right:6px;vertical-align:2px}
+.tag{display:inline-block;font-size:12px;background:var(--gold);color:#3a2a00;border-radius:20px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.filters{display:flex;gap:8px;overflow-x:auto;margin:14px 0 4px;padding-bottom:4px}
+.filters button{flex:none;min-height:38px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--mute);font:600 14px Sora;padding:0 14px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+details.myth{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:0 16px}
+details.myth summary{cursor:pointer;min-height:56px;display:flex;align-items:center;font-weight:600;list-style:none}
+details.myth summary::-webkit-details-marker{display:none}
+details.myth summary::before{content:'„';font-family:Caveat;font-size:30px;color:var(--acc);margin-right:6px}
+details.myth p{color:var(--mute);margin:0 0 14px}
+details.myth p b{color:var(--mint)}
+.reasons{list-style:none;padding:0;margin:8px 0}
+.reasons li{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 14px;margin-top:8px;opacity:0;transform:translateY(8px);animation:up .45s forwards}
+.reasons li b{color:var(--gold)}
+@keyframes up{to{opacity:1;transform:none}}
+.breath{display:grid;place-items:center;height:220px}
+.circle{width:100px;height:100px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--mint),#3f8f80);display:grid;place-items:center;color:#0d2b25;font-weight:700;transition:transform 4s ease-in-out;text-align:center;font-size:15px}
+.circle.in{transform:scale(1.9)}
+ul.tips{padding-left:20px;margin:6px 0}ul.tips li{margin:6px 0}
+label{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+input{width:100%;min-height:48px;font:16px Sora;background:#0f2f31;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-top:6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0b2324f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tab{background:none;border:0;color:var(--mute);font:600 11px Sora;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current=page]{color:var(--gold)}
+.tab.sosTab{color:#fff}
+.tab.sosTab span{width:70px;height:70px;margin-top:-30px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font:700 13px Sora;box-shadow:0 0 0 6px var(--bg),0 6px 18px #ff6b4a88;animation:pulse 2.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--bg),0 0 0 14px #ff6b4a33}}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:end center;z-index:10;padding:16px}
+.modal[hidden]{display:none}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:520px;width:100%;margin-bottom:env(safe-area-inset-bottom);max-height:90vh;overflow:auto}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20;width:100%;height:100%}
+.note{font-size:12px;color:var(--mute);margin-top:14px}
+#v-notfall h1{font-size:26px;color:#ffb39f}
+@media(prefers-reduced-motion:reduce){.board path.new,.reasons li,.tab.sosTab span{animation:none;opacity:1;transform:none}.circle,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<!-- HEUTE -->
+<section id="v-heute">
+  <div class="top"><h1>Klarer Strich</h1><span class="mute" id="dateLbl"></span></div>
+  <div class="hero"><div class="big" id="streak">0<small>Tage frei</small></div></div>
+  <div class="board" id="board" aria-label="Strichliste deiner alkoholfreien Tage"></div>
+  <div id="todayBox"></div>
+  <div class="rule">
+    <b>Deine eine Regel</b>
+    <p>Bevor du jemals wieder zu Alkohol greifst, drückst du <b>zuerst den Notfall-Button</b>. Ohne Ausnahme. Erst drücken, dann entscheiden.</p>
+    <button class="btn sos" data-sos style="margin-top:12px">Notfall – ich will gerade trinken</button>
+  </div>
+  <div class="card">
+    <div class="mute">Nächstes Ziel</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b id="nextName"></b><span class="mute" id="nextLeft" style="white-space:nowrap"></span></div>
+    <div class="meter"><i id="nextBar" style="width:0"></i></div>
+    <div class="mute" id="nextTeaser"></div>
+  </div>
+  <div class="card"><div class="mute">Gedanke für heute</div><p class="thought" id="thought"></p></div>
+</section>
+
+<!-- LISTE -->
+<section id="v-liste" hidden>
+  <h1>Deine Strichliste</h1>
+  <div class="stats" style="margin-top:14px">
+    <div class="stat"><b id="sCur">0</b><span>aktuelle Serie</span></div>
+    <div class="stat"><b id="sBest">0</b><span>längste Serie</span></div>
+    <div class="stat"><b id="sTotal">0</b><span>freie Tage gesamt</span></div>
+    <div class="stat"><b id="sMoney">0 €</b><span>gespart (geschätzt)</span></div>
+    <div class="stat"><b id="sSaves">0</b><span>Notfälle gemeistert</span></div>
+    <div class="stat"><b id="sGoals">0</b><span>Ziele erreicht</span></div>
+  </div>
+  <h2>Die letzten 12 Wochen</h2>
+  <p class="mute">Tippe einen Tag an, um ihn nachzutragen oder zu ändern.</p>
+  <div class="cal" id="cal"></div>
+  <div class="legend"><span><i style="background:var(--mint)"></i>alkoholfrei</span><span><i style="background:#4a2b2b"></i>getrunken</span><span><i style="background:#0f2f31;border:1px solid var(--line)"></i>offen</span></div>
+  <h2>Einstellungen</h2>
+  <label for="cost">Was hast du an einem Trinktag etwa ausgegeben? (€)</label>
+  <input id="cost" type="number" inputmode="decimal" min="0" step="0.5" placeholder="z. B. 8">
+  <label for="why">Dein Grund, frei zu sein</label>
+  <input id="why" placeholder="z. B. Klare Morgen mit meiner Familie" maxlength="140">
+  <button class="btn ghost" id="demoBtn">Beispieldaten laden (23 Tage)</button>
+  <button class="btn ghost" id="resetBtn">Alle Daten löschen</button>
+  <p class="note">Deine Daten bleiben nur auf diesem Gerät, in diesem Browser.</p>
+</section>
+
+<!-- NOTFALL -->
+<section id="v-notfall" hidden>
+  <h1>Gut, dass du gedrückt hast.</h1>
+  <p>Du hast genau das Richtige getan. Bevor du irgendetwas entscheidest: Lies das hier in Ruhe durch.</p>
+  <ul class="reasons" id="reasons"></ul>
+  <div class="card">
+    <b>Eine Minute atmen</b>
+    <p class="mute">4 Sekunden ein, 4 halten, 4 aus, 4 halten.</p>
+    <div class="breath"><div class="circle" id="circle">Bereit</div></div>
+    <button class="btn ghost" id="breathBtn" style="margin-top:0">Atemübung starten</button>
+  </div>
+  <div class="card">
+    <b>Was jetzt hilft</b>
+    <ul class="tips">
+      <li>Ein großes Glas Wasser, Tee oder Sprudel mit Zitrone.</li>
+      <li>Etwas essen – Hunger fühlt sich oft an wie Lust auf Alkohol.</li>
+      <li>Den Ort wechseln: raus, zehn Minuten gehen.</li>
+      <li>Jemandem schreiben, dem du vertraust.</li>
+    </ul>
+  </div>
+  <button class="btn free" id="stayFree">Ich bleibe frei</button>
+  <p class="note">Brauchst du jemanden zum Reden? TelefonSeelsorge, kostenlos und rund um die Uhr: <a href="tel:08001110111" style="color:var(--gold)">0800 111 0 111</a></p>
+</section>
+
+<!-- ZIELE -->
+<section id="v-ziele" hidden>
+  <h1>Deine Ziele im ersten Jahr</h1>
+  <p class="mute" id="goalSum"></p>
+  <div class="meter"><i id="goalBar" style="width:0"></i></div>
+  <div class="filters" id="filters">
+    <button aria-pressed="true" data-c="">Alle</button><button aria-pressed="false" data-c="Körper">Körper</button><button aria-pressed="false" data-c="Kopf">Kopf</button><button aria-pressed="false" data-c="Leben">Leben</button><button aria-pressed="false" data-c="Geld">Geld</button>
+  </div>
+  <div id="msList"></div>
+  <p class="note">Allgemeine Erfahrungswerte, bei jedem Menschen anders, kein medizinischer Rat. Wer lange und regelmäßig viel getrunken hat, sollte das Aufhören ärztlich begleiten lassen – ein plötzlicher Entzug kann gefährlich sein.</p>
+</section>
+
+<!-- KLARHEIT -->
+<section id="v-klarheit" hidden>
+  <h1>Klarheit</h1>
+  <p class="mute">Freiheit braucht keine Willenskraft, sondern einen klaren Blick. Wer erkennt, dass Alkohol nichts gibt, verzichtet auf nichts. Tippe eine Behauptung an.</p>
+  <div id="myths"></div>
+  <div class="card">
+    <b>Mit Menschen reden</b>
+    <p>TelefonSeelsorge, kostenlos und anonym, rund um die Uhr: <a href="tel:08001110111" style="color:var(--gold)">0800 111 0 111</a></p>
+    <p>Online-Suchtberatung: <a href="https://www.suchtberatung.digital" style="color:var(--gold)">suchtberatung.digital</a></p>
+    <p class="mute">Auch dein Hausarzt oder eine örtliche Suchtberatungsstelle hilft weiter.</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="tab" data-v="heute" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 4v16M17 4v16M3 16 19 8"/></svg>Heute</button>
+  <button class="tab" data-v="liste"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Liste</button>
+  <button class="tab sosTab" data-sos aria-label="Notfall"><span>Notfall</span></button>
+  <button class="tab" data-v="ziele"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg>Ziele</button>
+  <button class="tab" data-v="klarheit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>Klarheit</button>
+</nav>
+
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+// [Tag, Titel, Kategorie, Text]  – {geld} wird durch den Betrag ersetzt
+const MS=[
+ [1,'Der erste Strich','Leben','Du hast dich entschieden, frei zu sein. Ab jetzt kommt nichts mehr nach – dein Körper baut nur noch ab.'],
+ [2,'Tag zwei','Körper','Der Blutzucker pendelt sich ein. Der Körper muss kein Gift mehr verarbeiten und kann sich um dich kümmern.'],
+ [3,'Drei Tage','Körper','Der Alkohol ist vollständig abgebaut. Die Unruhe, die du vielleicht spürst, ist nur der letzte Rest der alten Gewohnheit – sie wird täglich leiser.'],
+ [4,'Vier Tage','Kopf','Viele merken jetzt: Der Kopf ist morgens klarer, Gedanken kommen schneller.'],
+ [5,'Das erste Bündel','Leben','Fünf Striche, ein volles Bündel. Jedes weitere Bündel ist ein Beweis, dass du frei lebst.'],
+ [6,'Sechs Tage','Körper','Der Körper hält Wasser besser. Trockener Mund und nächtlicher Durst werden seltener.'],
+ [7,'Eine Woche','Körper','Der Schlaf wird tiefer, die Traumphasen kehren zurück. Viele wachen erholter auf als seit Jahren.'],
+ [10,'Zehn Tage','Kopf','Die Stimmung schwankt weniger, weil kein Alkohol mehr dein Gehirn auf und ab schaukelt.'],
+ [12,'Zwölf Tage','Leben','Deine Abende gehören wieder dir. Zeit für Dinge, die du wirklich willst – und an die du dich morgen erinnerst.'],
+ [14,'Zwei Wochen','Körper','Die Magenschleimhaut erholt sich. Sodbrennen und Verdauungsprobleme werden bei vielen deutlich weniger.'],
+ [17,'Siebzehn Tage','Körper','Die Haut wirkt frischer, weniger gerötet und weniger aufgedunsen.'],
+ [21,'Drei Wochen','Kopf','Alte Auslöser verlieren ihre Macht. Situationen, in denen du früher getrunken hast, fühlen sich zunehmend normal an.'],
+ [25,'Fünfundzwanzig','Geld','Fünf Bündel. Und rund {geld} sind in deiner Tasche geblieben.'],
+ [28,'Vier Wochen','Körper','Keine leeren Kalorien mehr. Viele verlieren etwas Gewicht und Bauchumfang, ohne sich anzustrengen.'],
+ [30,'Ein Monat','Körper','Die Leber kann eingelagertes Fett abbauen. Blutdruck und Ruhepuls sinken bei vielen.'],
+ [35,'Fünf Wochen','Kopf','Konzentration und Gedächtnis werden spürbar besser. Lesen, Arbeiten, Gespräche – alles fällt leichter.'],
+ [40,'Vierzig Tage','Leben','Du merkst: Feiern, Essen gehen und Entspannen funktionieren ohne Alkohol genauso gut – oft besser.'],
+ [45,'Sechseinhalb Wochen','Körper','Blutzucker und Insulin reagieren gesünder, Heißhunger auf Süßes wird seltener.'],
+ [50,'Fünfzig','Leben','Zehn volle Bündel. Ein halbes Hundert Tage in Freiheit.'],
+ [55,'Fünfundfünfzig','Geld','Schon etwa {geld} gespart. Gönn dir davon etwas, das dich wirklich freut.'],
+ [60,'Zwei Monate','Kopf','Weniger Ängstlichkeit, weniger Grübeln. Viele fühlen sich ausgeglichener und gelassener.'],
+ [70,'Siebzig Tage','Körper','Mehr Energie für Bewegung. Sport und Spaziergänge machen wieder Spaß.'],
+ [75,'Fünfundsiebzig','Leben','Menschen um dich herum merken, dass du wacher, präsenter und verlässlicher bist.'],
+ [80,'Achtzig Tage','Körper','Deine Abwehrkräfte arbeiten besser. Viele haben seltener Infekte.'],
+ [90,'Drei Monate','Kopf','Ein neues Normal: Alkohol spielt in deinem Denken kaum noch eine Rolle.'],
+ [100,'Hundert Tage','Leben','Dreistellig! Zwanzig Bündel. Das hier ist kein Versuch mehr, das ist dein Leben.'],
+ [111,'Schnapszahl ohne Schnaps','Leben','111 Tage. Die einzige Schnapszahl, die du noch brauchst.'],
+ [120,'Vier Monate','Körper','Deine roten Blutkörperchen haben sich einmal komplett erneuert – frisches Blut, gebildet ganz ohne Alkohol.'],
+ [135,'Hundertfünfunddreißig','Geld','Rund {geld} gespart. Das ist ein Wochenende, ein Hobby oder ein Geschenk für jemanden, den du liebst.'],
+ [150,'Fünf Monate','Körper','Leberwerte können sich bei vielen wieder normalisieren. Dein Körper verzeiht erstaunlich viel.'],
+ [166,'Hundertsechsundsechzig','Kopf','Du erlebst dich als jemand, der zu seinen Entscheidungen steht. Das verändert, wie du über dich denkst.'],
+ [180,'Ein halbes Jahr','Körper','Herz und Kreislauf sind deutlich entlastet. Viele haben einen niedrigeren Blutdruck und mehr Ausdauer.'],
+ [200,'Zweihundert','Leben','Vierzig Bündel. Du bist längst ein Mensch, der einfach nicht trinkt.'],
+ [222,'Dreimal die Zwei','Geld','Etwa {geld} gespart. Geld, das früher einfach verdunstet ist.'],
+ [250,'Zweihundertfünfzig','Kopf','Keine Erinnerungslücken, keine schweren Morgen, kein schlechtes Gewissen. Jeder Tag gehört vollständig dir.'],
+ [270,'Neun Monate','Körper','Haut, Haare, Augen: Viele sehen erholter und jünger aus.'],
+ [300,'Dreihundert','Leben','Sechzig Bündel. Schau dir deine Tafel an – das hast du geschafft.'],
+ [333,'Dreihundertdreiunddreißig','Kopf','Die alte Gewohnheit ist nur noch eine ferne Erinnerung. Du denkst kaum noch daran.'],
+ [365,'Ein ganzes Jahr','Körper','Das Risiko für viele alkoholbedingte Erkrankungen sinkt weiter. Ein Jahr frei – und alle weiteren werden leichter.']
+];
+const TH=[
+ 'Du gibst nichts auf. Alkohol hat dir nie etwas gegeben, das du nicht ohne ihn gehabt hättest.',
+ 'Freu dich: Du musst nie wieder trinken.',
+ 'Das Verlangen ist kein Bedürfnis, sondern das Echo der alten Gewohnheit. Es wird jeden Tag leiser.',
+ 'Ein Glas würde das Verlangen nicht stillen. Es würde es neu entfachen.',
+ 'Alkohol entspannt nicht. Er nimmt nur kurz die Unruhe, die er selbst verursacht hat.',
+ 'Kein Verzicht. Befreiung.',
+ 'Für etwas, das man nicht will, braucht man keine Willenskraft.',
+ 'Den ersten Schluck mochte niemand. Der Geschmack war antrainiert.',
+ 'Schöne Abende waren nie wegen des Alkohols schön, sondern wegen der Menschen.',
+ 'Der einzige Grund für das nächste Glas war immer das letzte Glas.',
+ 'Wer nicht trinkt, vermisst nichts. Er ist einfach frei.',
+ 'Stell dir vor, nie wieder darüber nachdenken zu müssen. Genau dort gehst du hin.',
+ 'Ein klarer Morgen ist kein Opfer. Er ist ein Gewinn.',
+ 'Du bist nicht jemand, der nicht trinken darf. Du bist jemand, der nicht trinken muss.'
+];
+const MY=[
+ ['Alkohol entspannt mich.','Er betäubt für einen Moment und hinterlässt danach mehr Unruhe, schlechteren Schlaf und mehr Stress. Was sich wie Entspannung anfühlt, ist nur das kurze Ende einer Anspannung, die der Alkohol selbst erzeugt hat. <b>Echte Ruhe gibt es nur ohne ihn.</b>'],
+ ['Er schmeckt mir einfach.','Reinen Alkohol würde niemand trinken. Er wird mit Zucker, Kälte, Kohlensäure und Aromen überdeckt, und den Rest hat man sich angewöhnt. <b>Was dir schmeckt, ist das Drumherum – und das gibt es auch ohne.</b>'],
+ ['Ohne ist es langweilig.','Ein Abend ist schön wegen der Menschen, der Gespräche, der Musik, des Essens. Alkohol macht Gespräche nicht besser, nur lauter und vergesslicher. <b>Ohne erinnerst du dich an jeden guten Moment.</b>'],
+ ['Damit schlafe ich besser ein.','Man schläft vielleicht schneller weg, aber schlechter: weniger Tiefschlaf, gestörte Traumphasen, nächtliches Aufwachen. <b>Erholsamer Schlaf kommt zurück, sobald der Alkohol weg ist.</b>'],
+ ['Ein Glas ist doch harmlos.','Ein Glas ist genau das, was die Gewohnheit am Leben hält. Es löst das Verlangen nicht, es füttert es. <b>Kein Glas ist das Einzige, was wirklich Ruhe bringt.</b>'],
+ ['Ich verzichte auf etwas.','Worauf genau? Auf Kater, schlechten Schlaf, Geldverlust, Gewicht, Streit und schlechtes Gewissen. <b>Du verzichtest auf nichts – du wirst etwas los.</b>'],
+ ['Ich brauche viel Willenskraft.','Willenskraft braucht nur, wer glaubt, etwas Wertvolles aufzugeben. Sobald du siehst, dass Alkohol dir nichts gibt, gibt es nichts, wogegen du kämpfen musst. <b>Klarheit statt Kampf.</b>'],
+ ['Ich brauche ihn gegen Stress.','Alkohol löst kein einziges Problem, er verschiebt es auf morgen und legt noch einen Kater obendrauf. <b>Ohne ihn hast du mehr Kraft, Probleme wirklich anzugehen.</b>'],
+ ['Alle anderen trinken auch.','Immer mehr Menschen trinken bewusst gar nicht – und niemand vermisst an ihnen etwas. <b>Du bist nicht der Außenseiter, du bist der Freie.</b>']
+];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
+let S={days:{},cost:0,why:'',saves:0,seen:false};
+try{const r=localStorage.getItem('klarerStrich');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem('klarerStrich',JSON.stringify(S))}catch(e){}};
+let filter='';
+
+function streak(){let d=today();if(S.days[key(d)]!=='f')d=addD(d,-1);let n=0;while(S.days[key(d)]==='f'){n++;d=addD(d,-1)}return n}
+function best(){const k=Object.keys(S.days).filter(x=>S.days[x]==='f').sort();let b=0,c=0,prev=null;for(const x of k){c=(prev&&key(addD(prev,1))===x)?c+1:1;b=Math.max(b,c);prev=new Date(x+'T12:00')}return b}
+const total=()=>Object.values(S.days).filter(v=>v==='f').length;
+const msText=m=>m[3].replace('{geld}',S.cost?eur(m[0]*S.cost):'einiges Geld');
+const nextMs=st=>MS.find(m=>m[0]>st)||[st+100,'Weiter so','Leben','Du schreibst längst deine eigene Geschichte.'];
+
+function rnd(i){const x=Math.sin(i*99.13)*10000;return x-Math.floor(x)}
+function tally(n,fresh){
+  if(!n)return '<div class="empty">Hier entsteht deine Strichliste.<br>Der erste Strich wartet auf dich.</div>';
+  const groups=Math.ceil(n/5),max=40,start=Math.max(0,groups-max);let out=start?`<div class="empty" style="width:100%;padding:0">+ ${start*5} frühere Striche</div>`:'';
+  for(let g=start;g<groups;g++){let p='';const cnt=Math.min(5,n-g*5);
+    for(let s=0;s<cnt;s++){const i=g*5+s,isNew=fresh&&i===n-1,j=(rnd(i)-.5)*3,cls=isNew?' class="new" style="stroke-dasharray:60"':'';
+      p+=s<4?`<path${cls} d="M${8+s*11+j} ${6+rnd(i+7)*3} Q${9+s*11} 24 ${8+s*11-j} ${42-rnd(i+3)*3}"/>`:`<path${cls} d="M2 ${34+j} L50 ${12-j}"/>`}
+    out+=`<svg viewBox="0 0 52 48" aria-hidden="true">${p}</svg>`}
+  return out}
+
+function render(fresh){
+  const t=today(),tk=key(t),st=streak(),tot=total();
+  $('dateLbl').textContent=t.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  $('streak').firstChild.textContent=st;
+  $('streak').querySelector('small').textContent=st===1?'Tag frei':'Tage frei in Folge';
+  $('board').innerHTML=tally(st,fresh);
+  const v=S.days[tk];
+  if(v==='f')$('todayBox').innerHTML=`<div class="done"><b>Heute frei.</b><p>Dein Strich ist gesetzt. Morgen wartet der nächste.</p></div>`;
+  else if(v==='d')$('todayBox').innerHTML=`<div class="done"><p>Heute ist passiert. Deine <b>${tot}</b> freien Tage bleiben – und morgen beginnt eine neue Serie.</p><button class="btn ghost" id="undo">Doch nicht getrunken? Ändern</button></div>`;
+  else $('todayBox').innerHTML=`<button class="btn main" id="mark">Heute frei – Strich setzen</button><button class="btn ghost" id="slip">Ich habe heute getrunken</button>`;
+  const nx=nextMs(st),pv=[...MS].reverse().find(m=>m[0]<=st),base=pv?pv[0]:0,left=nx[0]-st;
+  $('nextName').textContent=`Tag ${nx[0]} · ${nx[1]}`;
+  $('nextLeft').textContent=left===1?'noch 1 Tag':`noch ${left} Tage`;
+  $('nextBar').style.width=Math.round((st-base)/(nx[0]-base)*100)+'%';
+  $('nextTeaser').textContent=msText(nx);
+  const dayNum=Math.floor((t-new Date(t.getFullYear(),0,0))/864e5);$('thought').textContent=TH[dayNum%TH.length];
+  // Liste
+  const reached=MS.filter(m=>m[0]<=st).length;
+  $('sCur').textContent=st;$('sBest').textContent=best();$('sTotal').textContent=tot;
+  $('sMoney').textContent=eur(tot*(+S.cost||0));$('sSaves').textContent=S.saves||0;$('sGoals').textContent=`${reached}/${MS.length}`;
+  if(document.activeElement!==$('cost'))$('cost').value=S.cost||'';
+  if(document.activeElement!==$('why'))$('why').value=S.why||'';
+  let c=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<div class="h">${x}</div>`).join('');
+  const off=(t.getDay()+6)%7;let d=addD(t,-(7*11+off));
+  for(let i=0;i<84;i++){const k=key(d),fut=d>t,cls=(S.days[k]||'')+(k===tk?' today':'');
+    c+=`<button class="cell ${cls}" data-k="${k}" ${fut?'disabled':''} aria-label="${d.toLocaleDateString('de-DE')}">${d.getDate()}</button>`;d=addD(d,1)}
+  $('cal').innerHTML=c;
+  // Ziele
+  $('goalSum').textContent=`${reached} von ${MS.length} Zielen erreicht`+(reached<MS.length?` · nächstes in ${left} ${left===1?'Tag':'Tagen'}`:'');
+  $('goalBar').style.width=Math.round(reached/MS.length*100)+'%';
+  $('msList').innerHTML=MS.filter(m=>!filter||m[2]===filter).map(m=>{const on=st>=m[0],isNext=m===nx;
+    return `<div class="ms ${on?'on':isNext?'':'lock'}"><div class="d">${m[0]}<small>${m[0]===1?'Tag':'Tage'}</small></div><div><h3><span class="cat">${m[2]}</span>${m[1]}${on?'<span class="tag">erreicht</span>':isNext?`<span class="tag" style="background:var(--mint);color:#0d2b25">noch ${m[0]-st}</span>`:''}</h3><p>${msText(m)}</p></div></div>`}).join('');
+}
+
+function renderSos(){
+  const st=streak(),nx=nextMs(st),tot=total(),r=[];
+  if(st>0)r.push(`Du verlierst deine Serie von <b>${st} ${st===1?'Tag':'Tagen'}</b>. Jeder einzelne Strich wäre weg.`);
+  r.push(`Dein nächstes Ziel <b>„${nx[1]}“</b> ist nur noch <b>${nx[0]-st} ${nx[0]-st===1?'Tag':'Tage'}</b> entfernt.`);
+  r.push('Das Verlangen ist nur das Echo der alten Gewohnheit. <b>Ein Glas stillt es nicht – es fängt alles von vorne an.</b>');
+  r.push('Alkohol gibt dir nichts. Keine echte Entspannung, keinen echten Genuss – nur die Illusion davon.');
+  r.push('Dein Schlaf heute Nacht wird schlechter, der Morgen schwerer, der Kopf trüber.');
+  r.push('Leber, Herz, Magen und Gehirn erholen sich gerade. Jeder Schluck würde sie wieder belasten.');
+  if(S.cost&&tot)r.push(`Du hast schon rund <b>${eur(tot*S.cost)}</b> gespart. Das würdest du ab heute wieder ausgeben.`);
+  r.push(S.why?`Dein Grund: <b>„${esc(S.why)}“</b>`:'Denk an den Grund, warum du frei sein wolltest. (Du kannst ihn unter „Liste“ eintragen.)');
+  r.push('In einer halben Stunde ist das Gefühl schwächer. <b>Morgen früh wirst du unendlich froh sein, dass du jetzt frei geblieben bist.</b>');
+  $('reasons').innerHTML=r.map((x,i)=>`<li style="animation-delay:${i*.18}s">${x}</li>`).join('');
+}
+
+function show(v){
+  document.querySelectorAll('.tab').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  if(v==='notfall')renderSos();
+  window.scrollTo(0,0);
+}
+
+function modal(html){$('sheet').innerHTML=html;$('modal').hidden=false}
+const close=()=>{$('modal').hidden=true};
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.close!==undefined)close()});
+
+function celebrate(st){
+  const hit=MS.find(m=>m[0]===st);
+  confetti(hit?260:110);
+  if(hit)setTimeout(()=>modal(`<div style="font-family:Caveat;font-size:64px;line-height:1;color:var(--gold)">${st} ${st===1?'Tag':'Tage'}</div><h2 style="margin-top:6px">Ziel erreicht: ${hit[1]}</h2><p>${msText(hit)}</p><button class="btn main" data-close>Weiter</button>`),700);
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const tk=key(today());
+  if(t.dataset.sos!==undefined){show('notfall');return}
+  if(t.id==='mark'){S.days[tk]='f';save();render(true);celebrate(streak())}
+  else if(t.id==='slip')modal(`<h2 style="margin-top:0">Danke, dass du ehrlich bist.</h2><p>Deine <b>${total()}</b> freien Tage zählen weiter – nur die Serie beginnt neu.</p><p class="mute">Für das nächste Mal: Wenn du merkst, dass du kurz davor bist, drück <b style="color:#ffb39f">zuerst den Notfall-Button</b>. Er ist genau für diesen Moment da.</p><button class="btn main" id="slipYes">Tag eintragen</button><button class="btn ghost" data-close>Abbrechen</button>`);
+  else if(t.id==='slipYes'){S.days[tk]='d';save();close();render()}
+  else if(t.id==='undo'){delete S.days[tk];save();render()}
+  else if(t.id==='stayFree'){S.saves=(S.saves||0)+1;save();stopBreath();confetti(200);render();show('heute');
+    modal(`<div style="font-family:Caveat;font-size:56px;line-height:1;color:var(--mint)">Frei geblieben.</div><p>Das war dein <b>${S.saves}.</b> gemeisterter Notfall. Genau so funktioniert es: erst drücken, dann klar sehen.</p><button class="btn main" data-close>Weiter</button>`)}
+  else if(t.classList.contains('cell')){const k=t.dataset.k,v=S.days[k];if(!v)S.days[k]='f';else if(v==='f')S.days[k]='d';else delete S.days[k];save();render()}
+  else if(t.dataset.c!==undefined){filter=t.dataset.c;document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',b===t));render()}
+  else if(t.classList.contains('tab')&&t.dataset.v)show(t.dataset.v);
+  else if(t.id==='demoBtn'){S.days={};for(let i=0;i<23;i++)S.days[key(addD(today(),-i-1))]='f';S.days[key(addD(today(),-24))]='d';for(let i=25;i<40;i++)S.days[key(addD(today(),-i))]='f';if(!S.cost)S.cost=8;S.saves=Math.max(S.saves||0,3);save();render()}
+  else if(t.id==='resetBtn')modal(`<h2 style="margin-top:0">Alles löschen?</h2><p>Alle Striche und Einstellungen auf diesem Gerät werden entfernt.</p><button class="btn sos" id="resetYes">Ja, löschen</button><button class="btn ghost" data-close>Abbrechen</button>`);
+  else if(t.id==='resetYes'){S={days:{},cost:0,why:'',saves:0,seen:true};save();close();render()}
+  else if(t.id==='breathBtn')breathe();
+});
+$('cost').addEventListener('input',e=>{S.cost=Math.max(0,parseFloat(e.target.value)||0);save();render()});
+$('why').addEventListener('input',e=>{S.why=e.target.value;save()});
+
+let bTimer=null;
+function stopBreath(){if(bTimer){clearTimeout(bTimer);bTimer=null}$('circle').classList.remove('in');$('circle').textContent='Bereit';$('breathBtn').textContent='Atemübung starten'}
+function breathe(){
+  const c=$('circle'),b=$('breathBtn');
+  if(bTimer){stopBreath();return}
+  b.textContent='Stopp';const steps=[['Einatmen',1],['Halten',1],['Ausatmen',0],['Halten',0]];let i=0;
+  const go=()=>{if(i>=16){c.textContent='Gut gemacht';c.classList.remove('in');b.textContent='Nochmal';bTimer=null;return}
+    const [txt,inn]=steps[i%4];c.textContent=txt;c.classList.toggle('in',!!inn);i++;bTimer=setTimeout(go,4000)};go();
+}
+
+const cv=$('fx'),cx=cv.getContext('2d');
+function confetti(n){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  const cols=['#ff6b4a','#ffd27a','#9fd8c4','#f4efe6'];
+  const P=Array.from({length:n},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*13-4,r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.3,c:cols[Math.random()*4|0]}));
+  let f=0;(function tick(){cx.clearRect(0,0,innerWidth,innerHeight);
+    for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}
+    if(++f<150)requestAnimationFrame(tick);else cx.clearRect(0,0,innerWidth,innerHeight)})();
+  try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}
+}
+
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+$('myths').innerHTML=MY.map(m=>`<details class="myth"><summary>${m[0]}</summary><p>${m[1]}</p></details>`).join('');
+render();
+if(!S.seen){S.seen=true;save();modal(`<h2 style="margin-top:0">Willkommen bei Klarer Strich</h2><p>Hier sammelst du Striche für jeden Tag, an dem du frei bist – und siehst, wie sich dein Leben verbessert.</p><p><b style="color:#ffb39f">Es gibt nur eine Regel:</b> Wenn du jemals kurz davor bist, doch zu trinken, drückst du <b>zuerst den roten Notfall-Button</b> unten in der Mitte. Immer. Erst drücken, dann entscheiden.</p><button class="btn sos" data-close>Verstanden – erst der Button</button>`)}
+}
+</script>
+</body>
+</html>
