@@ -1,5 +1,5 @@
 // Offline-Cache für Klarer Strich. Version erhöhen, wenn sich Dateien ändern.
-const CACHE = 'klarer-strich-v1';
+const CACHE = 'klarer-strich-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

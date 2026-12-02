@@ -39,6 +39,23 @@ section[hidden]{display:none}
 .board path{stroke:var(--ink);stroke-width:4;stroke-linecap:round;fill:none;opacity:.92}
 .board path.new{stroke:var(--gold);animation:draw .9s ease-out forwards}
 @keyframes draw{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.day{border:1px solid var(--line);background:#0f2f31;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;color:var(--ink);font:600 13px Sora;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.day .dt{font-size:12px;color:var(--mute);font-weight:400}
+.day .st{font-size:12px;color:var(--mute);font-weight:600;display:flex;align-items:center;gap:4px;min-height:30px}
+.day .st svg{width:12px;height:26px}.day .st path{stroke:var(--mint);stroke-width:4;stroke-linecap:round}
+.day.f{background:#1b4640;border-color:var(--mint)}.day.f .st{color:var(--mint)}
+.day.d{background:#3a2424;border-color:#6b3a36}.day.d .st{color:#f2b9a8}
+.day.now{box-shadow:0 0 0 2px var(--gold)}
+.day.age1{opacity:.72}.day.age2{opacity:.45}
+.day:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.unlock{background:linear-gradient(135deg,#3d3317,#1a3330);border:1px solid #8a7432;border-radius:16px;padding:16px;margin-top:16px}
+.unlock .lbl{font-size:13px;color:var(--gold);font-weight:600}
+.unlock h3{margin:4px 0;font-size:19px}
+.unlock p{margin:0}
+.pop{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:none}}
+.lockico{width:16px;height:16px;vertical-align:-2px;margin-right:6px;stroke:var(--mute);fill:none;stroke-width:2}
 .empty{color:var(--mute);font-size:15px;text-align:center;align-self:center;padding:14px}
 .btn{display:block;width:100%;min-height:56px;border:0;border-radius:16px;font:700 17px Sora,sans-serif;cursor:pointer;margin-top:16px}
 .btn.main{background:var(--gold);color:#3a2a00;box-shadow:0 6px 0 #c49a3f}
@@ -120,6 +137,8 @@ nav{position:fixed;left:0;right:0;bottom:0;background:#0b2324f2;backdrop-filter:
   <div class="top"><h1>Klarer Strich</h1><span class="mute" id="dateLbl"></span></div>
   <div class="hero"><div class="big" id="streak">0<small>Tage frei</small></div></div>
   <div class="board" id="board" aria-label="Strichliste deiner alkoholfreien Tage"></div>
+  <div class="days" id="days"></div>
+  <p class="mute" style="text-align:center;margin-top:8px">Tippe einen Tag an: offen → frei → getrunken</p>
   <div id="todayBox"></div>
   <div class="rule">
     <b>Deine eine Regel</b>
@@ -326,15 +345,25 @@ function render(fresh){
   $('streak').firstChild.textContent=st;
   $('streak').querySelector('small').textContent=st===1?'Tag frei':'Tage frei in Folge';
   $('board').innerHTML=tally(st,fresh);
+  // Die letzten 3 Kalendertage
+  const lbl=['Vorgestern','Gestern','Heute'];
+  $('days').innerHTML=[2,1,0].map((back,i)=>{const d=addD(t,-back),k=key(d),s=S.days[k]||'';
+    const st=s==='f'?'<svg viewBox="0 0 12 28" aria-hidden="true"><path d="M6 3 Q7 14 6 25"/></svg>frei':s==='d'?'getrunken':'offen';
+    return `<button class="day ${s} ${back?'age'+back:'now'}" data-day="${k}" aria-label="${lbl[i]}, ${d.toLocaleDateString('de-DE')}: ${st.replace(/<[^>]+>/g,'')}"><span>${lbl[i]}</span><span class="dt">${d.toLocaleDateString('de-DE',{weekday:'short'})}, ${d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}</span><span class="st">${st}</span></button>`}).join('');
   const v=S.days[tk];
-  if(v==='f')$('todayBox').innerHTML=`<div class="done"><b>Heute frei.</b><p>Dein Strich ist gesetzt. Morgen wartet der nächste.</p></div>`;
+  if(v==='f'){
+    const hit=MS.filter(m=>m[0]===st),last=[...MS].reverse().find(m=>m[0]<=st);
+    $('todayBox').innerHTML=hit.length
+      ?`<div class="unlock pop"><div class="lbl">Heute freigeschaltet · Tag ${st}</div><h3>${hit[0][1]}</h3><p>${msText(hit[0])}</p></div>`
+      :`<div class="unlock pop"><div class="lbl">Dein Gewinn heute · Strich Nr. ${st}</div><h3>Wieder ein klarer Tag</h3><p>${S.cost?`Heute <b>${eur(S.cost)}</b> behalten, insgesamt ${eur(tot*S.cost)}. `:''}Ein Tag mehr, an dem dein Körper sich erholt statt zu entgiften.</p>${last?`<p class="mute" style="margin-top:8px">Zuletzt freigeschaltet: ${last[1]} (Tag ${last[0]})</p>`:''}</div>`;
+  }
   else if(v==='d')$('todayBox').innerHTML=`<div class="done"><p>Heute ist passiert. Deine <b>${tot}</b> freien Tage bleiben – und morgen beginnt eine neue Serie.</p><button class="btn ghost" id="undo">Doch nicht getrunken? Ändern</button></div>`;
   else $('todayBox').innerHTML=`<button class="btn main" id="mark">Heute frei – Strich setzen</button><button class="btn ghost" id="slip">Ich habe heute getrunken</button>`;
   const nx=nextMs(st),pv=[...MS].reverse().find(m=>m[0]<=st),base=pv?pv[0]:0,left=nx[0]-st;
-  $('nextName').textContent=`Tag ${nx[0]} · ${nx[1]}`;
+  $('nextName').textContent=`Tag ${nx[0]} · ???`;
   $('nextLeft').textContent=left===1?'noch 1 Tag':`noch ${left} Tage`;
   $('nextBar').style.width=Math.round((st-base)/(nx[0]-base)*100)+'%';
-  $('nextTeaser').textContent=msText(nx);
+  $('nextTeaser').textContent='Was dich dort erwartet, siehst du erst, wenn du es freischaltest.';
   const dayNum=Math.floor((t-new Date(t.getFullYear(),0,0))/864e5);$('thought').textContent=TH[dayNum%TH.length];
   // Liste
   const reached=MS.filter(m=>m[0]<=st).length;
@@ -350,8 +379,10 @@ function render(fresh){
   // Ziele
   $('goalSum').textContent=`${reached} von ${MS.length} Zielen erreicht`+(reached<MS.length?` · nächstes in ${left} ${left===1?'Tag':'Tagen'}`:'');
   $('goalBar').style.width=Math.round(reached/MS.length*100)+'%';
-  $('msList').innerHTML=MS.filter(m=>!filter||m[2]===filter).map(m=>{const on=st>=m[0],isNext=m===nx;
-    return `<div class="ms ${on?'on':isNext?'':'lock'}"><div class="d">${m[0]}<small>${m[0]===1?'Tag':'Tage'}</small></div><div><h3><span class="cat">${m[2]}</span>${m[1]}${on?'<span class="tag">erreicht</span>':isNext?`<span class="tag" style="background:var(--mint);color:#0d2b25">noch ${m[0]-st}</span>`:''}</h3><p>${msText(m)}</p></div></div>`}).join('');
+  const lockSvg='<svg class="lockico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  $('msList').innerHTML=MS.filter(m=>!filter||m[2]===filter).map(m=>{const on=st>=m[0],isNext=m===nx,dd=m[0]-st;
+    if(on)return `<div class="ms on"><div class="d">${m[0]}<small>${m[0]===1?'Tag':'Tage'}</small></div><div><h3><span class="cat">${m[2]}</span>${m[1]}<span class="tag">freigeschaltet</span></h3><p>${msText(m)}</p></div></div>`;
+    return `<div class="ms ${isNext?'':'lock'}"><div class="d">${m[0]}<small>${m[0]===1?'Tag':'Tage'}</small></div><div><h3>${lockSvg}Noch verschlossen${isNext?`<span class="tag" style="background:var(--mint);color:#0d2b25">noch ${dd}</span>`:''}</h3><p>${isNext?`Noch ${dd} ${dd===1?'Tag':'Tage'}, dann erfährst du, was sich hier verändert.`:`Wird an Tag ${m[0]} freigeschaltet.`}</p></div></div>`}).join('');
 }
 
 function renderSos(){
@@ -379,22 +410,28 @@ function modal(html){$('sheet').innerHTML=html;$('modal').hidden=false}
 const close=()=>{$('modal').hidden=true};
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.close!==undefined)close()});
 
-function celebrate(st){
-  const hit=MS.find(m=>m[0]===st);
-  confetti(hit?260:110);
-  if(hit)setTimeout(()=>modal(`<div style="font-family:Caveat;font-size:64px;line-height:1;color:var(--gold)">${st} ${st===1?'Tag':'Tage'}</div><h2 style="margin-top:6px">Ziel erreicht: ${hit[1]}</h2><p>${msText(hit)}</p><button class="btn main" data-close>Weiter</button>`),700);
+// Setzt einen Tag und feiert, wenn die Serie wächst und neue Ziele freigeschaltet werden
+function setDay(k,v){
+  const before=streak();if(v)S.days[k]=v;else delete S.days[k];save();
+  const after=streak(),grew=after>before;render(grew);
+  if(!grew)return;
+  const news=MS.filter(m=>m[0]>before&&m[0]<=after);
+  confetti(news.length?260:110);
+  if(news.length){const m=news[news.length-1],more=news.length-1;
+    setTimeout(()=>modal(`<div class="pop" style="text-align:center"><svg viewBox="0 0 24 24" style="width:56px;height:56px;stroke:var(--gold);fill:none;stroke-width:1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg><div class="mute" style="color:var(--gold)">Neues Ziel freigeschaltet</div><div style="font-family:Caveat;font-size:60px;line-height:1">Tag ${m[0]}</div></div><h2 style="margin-top:8px">${m[1]}</h2><p>${msText(m)}</p>${more?`<p class="mute">Und ${more} weitere${more===1?'s':''} – schau unter „Ziele“.</p>`:''}<button class="btn main" data-close>Weiter</button>`),700)}
 }
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const tk=key(today());
   if(t.dataset.sos!==undefined){show('notfall');return}
-  if(t.id==='mark'){S.days[tk]='f';save();render(true);celebrate(streak())}
+  if(t.id==='mark')setDay(tk,'f');
+  else if(t.dataset.day){const k=t.dataset.day,v=S.days[k];setDay(k,!v?'f':v==='f'?'d':null)}
   else if(t.id==='slip')modal(`<h2 style="margin-top:0">Danke, dass du ehrlich bist.</h2><p>Deine <b>${total()}</b> freien Tage zählen weiter – nur die Serie beginnt neu.</p><p class="mute">Für das nächste Mal: Wenn du merkst, dass du kurz davor bist, drück <b style="color:#ffb39f">zuerst den Notfall-Button</b>. Er ist genau für diesen Moment da.</p><button class="btn main" id="slipYes">Tag eintragen</button><button class="btn ghost" data-close>Abbrechen</button>`);
-  else if(t.id==='slipYes'){S.days[tk]='d';save();close();render()}
-  else if(t.id==='undo'){delete S.days[tk];save();render()}
+  else if(t.id==='slipYes'){close();setDay(tk,'d')}
+  else if(t.id==='undo')setDay(tk,null);
   else if(t.id==='stayFree'){S.saves=(S.saves||0)+1;save();stopBreath();confetti(200);render();show('heute');
     modal(`<div style="font-family:Caveat;font-size:56px;line-height:1;color:var(--mint)">Frei geblieben.</div><p>Das war dein <b>${S.saves}.</b> gemeisterter Notfall. Genau so funktioniert es: erst drücken, dann klar sehen.</p><button class="btn main" data-close>Weiter</button>`)}
-  else if(t.classList.contains('cell')){const k=t.dataset.k,v=S.days[k];if(!v)S.days[k]='f';else if(v==='f')S.days[k]='d';else delete S.days[k];save();render()}
+  else if(t.classList.contains('cell')){const k=t.dataset.k,v=S.days[k];setDay(k,!v?'f':v==='f'?'d':null)}
   else if(t.dataset.c!==undefined){filter=t.dataset.c;document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',b===t));render()}
   else if(t.classList.contains('tab')&&t.dataset.v)show(t.dataset.v);
   else if(t.id==='demoBtn'){S.days={};for(let i=0;i<23;i++)S.days[key(addD(today(),-i-1))]='f';S.days[key(addD(today(),-24))]='d';for(let i=25;i<40;i++)S.days[key(addD(today(),-i))]='f';if(!S.cost)S.cost=8;S.saves=Math.max(S.saves||0,3);save();render()}
